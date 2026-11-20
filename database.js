@@ -17,14 +17,10 @@ const db = new sqlite3.Database(dbPath, (err) => {
 
 db.serialize(() => {
 
-    // Включаем Foreign Key
     db.run("PRAGMA foreign_keys = ON");
 
 
-    // ==============================
-    // PASSENGERS
-    // ==============================
-
+    // Passengers
     db.run(`
         CREATE TABLE IF NOT EXISTS passengers (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -37,10 +33,7 @@ db.serialize(() => {
     `);
 
 
-    // ==============================
-    // DRIVERS
-    // ==============================
-
+    // Drivers
     db.run(`
         CREATE TABLE IF NOT EXISTS drivers (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -54,10 +47,7 @@ db.serialize(() => {
     `);
 
 
-    // ==============================
-    // CARS
-    // ==============================
-
+    // Cars
     db.run(`
         CREATE TABLE IF NOT EXISTS cars (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -76,10 +66,7 @@ db.serialize(() => {
     `);
 
 
-    // ==============================
-    // TRIPS
-    // ==============================
-
+    // Trips
     db.run(`
         CREATE TABLE IF NOT EXISTS trips (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -101,10 +88,7 @@ db.serialize(() => {
     `);
 
 
-    // ==============================
-    // PAYMENTS
-    // ==============================
-
+    // Payments
     db.run(`
         CREATE TABLE IF NOT EXISTS payments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -121,10 +105,7 @@ db.serialize(() => {
     `);
 
 
-    // ==============================
-    // TEST PASSENGERS
-    // ==============================
-
+    // Test passengers
     db.run(`
         INSERT OR IGNORE INTO passengers
         (name, phone, email, rating)
@@ -143,10 +124,7 @@ db.serialize(() => {
     `);
 
 
-    // ==============================
-    // TEST DRIVERS
-    // ==============================
-
+    // Test drivers
     db.run(`
         INSERT OR IGNORE INTO drivers
         (name, phone, license_number, status, rating)
@@ -165,10 +143,7 @@ db.serialize(() => {
     `);
 
 
-    // ==============================
-    // TEST CARS
-    // ==============================
-
+    // Test cars
     db.run(`
         INSERT OR IGNORE INTO cars
         (
