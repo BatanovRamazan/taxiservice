@@ -1,7 +1,9 @@
 const sqlite3 = require("sqlite3").verbose();
 const path = require("path");
+const fs = require("fs");
 
-const dbPath = path.join(__dirname, "taxi.db");
+const dbPath = path.resolve(__dirname, process.env.DATABASE_PATH || "taxi.db");
+fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
 const db = new sqlite3.Database(dbPath, (err) => {
 
@@ -104,6 +106,17 @@ db.serialize(() => {
         )
     `);
 
+    db.run(`
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
+            password TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'customer'
+                CHECK (role IN ('customer', 'admin'))
+        )
+    `);
+
 
     // Test passengers
     db.run(`
@@ -197,6 +210,32 @@ db.serialize(() => {
         WHERE license_number = 'DRV002'
     `);
 
+});
+
+db.ready = new Promise((resolve) => {
+    db.all("PRAGMA table_info(passengers)", [], (err, columns) => {
+        if (err) {
+            console.error("Could not check passenger schema:", err.message);
+            return resolve();
+        }
+
+        const finish = () => db.run(`
+            CREATE UNIQUE INDEX IF NOT EXISTS passengers_user_id_unique
+            ON passengers(user_id)
+        `, (indexError) => {
+            if (indexError) console.error("Could not create passenger user index:", indexError.message);
+            resolve();
+        });
+
+        if (columns.some((column) => column.name === "user_id")) return finish();
+        db.run("ALTER TABLE passengers ADD COLUMN user_id INTEGER", (alterError) => {
+            if (alterError) {
+                console.error("Could not add passenger user link:", alterError.message);
+                return resolve();
+            }
+            finish();
+        });
+    });
 });
 
 

@@ -1,0 +1,18 @@
+<section>
+    <div class="heading-row"><div><h2>My Trips</h2><p class="muted">Your taxi bookings and their current status.</p></div><a class="button-link" href="/book">Book a taxi</a></div>
+    {{#if trips.length}}
+        {{#each trips}}
+            <article class="trip">
+                <h3>Trip #{{id}} <span class="status">{{status}}</span></h3>
+                <p><strong>Pickup:</strong> {{pickup_address}}</p>
+                <p><strong>Destination:</strong> {{destination_address}}</p>
+                <p><strong>Distance:</strong> {{distance}} km</p>
+                <p><strong>Price:</strong> {{price}} KZT</p>
+                <p><strong>Driver:</strong> {{#if driver_name}}{{driver_name}}{{else}}Not assigned{{/if}}</p>
+                <a href="/payments">Register a payment</a>
+            </article>
+        {{/each}}
+    {{else}}
+        <p>You have not booked a trip yet.</p>
+    {{/if}}
+</section>

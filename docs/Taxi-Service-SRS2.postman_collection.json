@@ -1,0 +1,118 @@
+{
+  "info": {
+    "name": "Taxi Service - SRS 2",
+    "description": "API examples for customer and admin flows. Run requests in order after starting the app. Replace the example admin credentials with values configured in .env.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "customerToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "customerEmail", "value": "taxi.customer@example.com" },
+    { "key": "customerPassword", "value": "Customer123!" },
+    { "key": "adminEmail", "value": "admin@example.com" },
+    { "key": "adminPassword", "value": "replace-from-env" },
+    { "key": "tripId", "value": "1" },
+    { "key": "tripAmount", "value": "1500" },
+    { "key": "driverId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Register new customer (201)",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Taxi Customer\",\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}" }, "url": "{{baseUrl}}/auth/register" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Customer registers with 201', () => pm.response.to.have.status(201));"] } }]
+    },
+    {
+      "name": "2. Duplicate email (400)",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Taxi Customer\",\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}" }, "url": "{{baseUrl}}/auth/register" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Duplicate email returns 400', () => pm.response.to.have.status(400));"] } }]
+    },
+    {
+      "name": "3. Customer login and save JWT (200)",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}" }, "url": "{{baseUrl}}/auth/login" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Login returns 200', () => pm.response.to.have.status(200));", "const body = pm.response.json();", "pm.collectionVariables.set('token', body.token);", "pm.collectionVariables.set('customerToken', body.token);"] } }]
+    },
+    {
+      "name": "4. Wrong password (401)",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"wrong-password\"\n}" }, "url": "{{baseUrl}}/auth/login" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Wrong password returns 401', () => pm.response.to.have.status(401));"] } }]
+    },
+    {
+      "name": "5. Protected profile without JWT (401)",
+      "request": { "method": "GET", "auth": { "type": "noauth" }, "url": "{{baseUrl}}/api/auth/profile" },
+      "protocolProfileBehavior": { "disableCookies": true },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Missing JWT returns 401', () => pm.response.to.have.status(401));"] } }]
+    },
+    {
+      "name": "6. Customer reads own trips (200)",
+      "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "url": "{{baseUrl}}/api/trips" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Customer can read own trips', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Create a customer trip (setup; 201)",
+      "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"pickup_address\": \"Abay Avenue, Almaty\",\n  \"destination_address\": \"Almaty Airport\",\n  \"distance\": 10\n}" }, "url": "{{baseUrl}}/api/trips" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Customer books a trip', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('tripId', pm.response.json().trip.id);", "pm.collectionVariables.set('tripAmount', pm.response.json().trip.price);"] } }]
+    },
+    {
+      "name": "7. Customer tries admin driver creation (403)",
+      "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Not Allowed\",\n  \"phone\": \"+77009999999\",\n  \"license_number\": \"DENIED001\"\n}" }, "url": "{{baseUrl}}/api/drivers" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Customer receives 403 on admin route', () => pm.response.to.have.status(403));"] } }]
+    },
+    {
+      "name": "8. Admin login and save JWT (200)",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}" }, "url": "{{baseUrl}}/auth/login" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Admin login returns 200', () => pm.response.to.have.status(200));", "const body = pm.response.json();", "pm.collectionVariables.set('adminToken', body.token);"] } }]
+    },
+    {
+      "name": "9. Admin creates driver (201)",
+      "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Driver\",\n  \"phone\": \"+77001230099\",\n  \"license_number\": \"PMDRV099\"\n}" }, "url": "{{baseUrl}}/api/drivers" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Admin creates driver', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('driverId', pm.response.json().id);"] } }]
+    },
+    {
+      "name": "10. Admin updates trip status and assigns driver (200)",
+      "request": { "method": "PUT", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"driver_id\": {{driverId}},\n  \"status\": \"accepted\"\n}" }, "url": "{{baseUrl}}/api/trips/{{tripId}}" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Admin updates trip', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "11. Get trips as admin (200)",
+      "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "url": "{{baseUrl}}/api/trips" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Admin reads all trips', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "12. Pay for customer trip (201)",
+      "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"trip_id\": {{tripId}},\n  \"amount\": {{tripAmount}},\n  \"method\": \"card\"\n}" }, "url": "{{baseUrl}}/api/payments" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Payment returns 201', () => pm.response.to.have.status(201));"] } }]
+    },
+    {
+      "name": "13. Duplicate payment (409)",
+      "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"trip_id\": {{tripId}},\n  \"amount\": {{tripAmount}},\n  \"method\": \"card\"\n}" }, "url": "{{baseUrl}}/api/payments" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Duplicate payment returns 409', () => pm.response.to.have.status(409));"] } }]
+    },
+    {
+      "name": "14. Get trip as XML (200)",
+      "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "url": "{{baseUrl}}/api/trips/{{tripId}}/xml" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('XML endpoint returns 200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "15. Current weather in Almaty (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/weather?city=Almaty" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Weather endpoint returns 200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "16. Invalid JWT (401)",
+      "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "not-a-valid-jwt", "type": "string" }] }, "url": "{{baseUrl}}/api/auth/profile" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Invalid JWT returns 401', () => pm.response.to.have.status(401));"] } }]
+    },
+    {
+      "name": "17. Non-existing endpoint (404)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/does-not-exist" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Unknown endpoint returns 404', () => pm.response.to.have.status(404));"] } }]
+    },
+    {
+      "name": "18. Admin deletes trip (200)",
+      "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "url": "{{baseUrl}}/api/trips/{{tripId}}" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Admin deletes trip', () => pm.response.to.have.status(200));"] } }]
+    }
+  ]
+}

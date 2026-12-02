@@ -18,10 +18,22 @@
 
         <nav>
             <a href="/">Home</a>
-            <a href="/trips">Trips</a>
-            <a href="/api/passengers">Passengers</a>
-            <a href="/api/drivers">Drivers</a>
-            <a href="/api/cars">Cars</a>
+            {{#if user}}
+                {{#if (isAdmin user.role)}}
+                    <a href="/trips">Trips</a>
+                    <a href="/drivers">Drivers</a>
+                    <a href="/admin">Admin</a>
+                {{else}}
+                    <a href="/book">Book Taxi</a>
+                    <a href="/my-trips">My Trips</a>
+                    <a href="/payments">Payments</a>
+                {{/if}}
+                <a href="/profile">Profile</a>
+                <form class="nav-form" method="POST" action="/logout"><button class="nav-button" type="submit">Logout</button></form>
+            {{else}}
+                <a href="/register">Register</a>
+                <a href="/login">Login</a>
+            {{/if}}
         </nav>
 
     </header>

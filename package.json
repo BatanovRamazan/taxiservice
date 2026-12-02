@@ -1,9 +1,10 @@
 {
   "name": "taxi-service",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Taxi booking app and REST API built with Express, SQLite, and Handlebars",
+  "main": "app.js",
   "scripts": {
+    "start": "node app.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -11,8 +12,17 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "bcrypt": "^6.0.0",
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-handlebars": "^9.0.2",
-    "sqlite3": "^6.0.1"
+    "jsonwebtoken": "^9.0.3",
+    "sqlite3": "^6.0.1",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true,
+    "sqlite3@6.0.1": true
   }
 }

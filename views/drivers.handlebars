@@ -1,0 +1,10 @@
+<section>
+    <div class="heading-row"><h2>Drivers</h2><a class="button-link" href="/admin">Admin tools</a></div>
+    {{#if drivers.length}}
+        {{#each drivers}}
+            <article class="trip"><h3>{{name}}</h3><p>Phone: {{phone}}</p><p>License: {{license_number}}</p><p>Status: {{status}}</p><p>Rating: {{rating}}</p></article>
+        {{/each}}
+    {{else}}
+        <p>No drivers have been added.</p>
+    {{/if}}
+</section>

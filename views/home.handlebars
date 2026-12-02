@@ -1,20 +1,22 @@
-<h2>Taxi Service Web Application</h2>
+<section class="hero">
+    <p class="eyebrow">Taxi Service</p>
+    <h2>Your next ride starts here.</h2>
+    <p>Book a taxi, follow your trips and manage payments from one place.</p>
+    {{#if user}}
+        {{#if (isAdmin user.role)}}
+            <a class="button-link" href="/admin">Open admin page</a>
+        {{else}}
+            <a class="button-link" href="/book">Book a taxi</a>
+            <a class="text-link" href="/my-trips">View my trips</a>
+        {{/if}}
+    {{else}}
+        <a class="button-link" href="/register">Create an account</a>
+        <a class="text-link" href="/login">Log in</a>
+    {{/if}}
+</section>
 
-<p>
-    This web service manages passengers,
-    drivers, cars, trips and payments.
-</p>
-
-<h3>REST API</h3>
-
-<ul>
-    <li>GET /api/passengers</li>
-    <li>GET /api/drivers</li>
-    <li>GET /api/cars</li>
-    <li>GET /api/trips</li>
-    <li>POST /api/trips</li>
-    <li>PUT /api/trips/:id</li>
-    <li>DELETE /api/trips/:id</li>
-    <li>GET /api/payments</li>
-    <li>POST /api/payments</li>
-</ul>
+<section class="panel">
+    <h3>Taxi Service API</h3>
+    <p>The existing JSON and XML endpoints are still available alongside the browser pages.</p>
+    <p><a href="/api/trips">View trips JSON</a> · <a href="/api/drivers">View drivers JSON</a> · <a href="/api/cars">View cars JSON</a></p>
+</section>

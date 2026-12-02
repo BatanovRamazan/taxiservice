@@ -1,0 +1,9 @@
+<h2>Book a Taxi</h2>
+
+<form method="POST" action="/book">
+    <label>Pickup address<input type="text" name="pickup_address" required></label>
+    <label>Destination address<input type="text" name="destination_address" required></label>
+    <label>Distance (km)<input type="number" name="distance" min="0.1" step="0.1" required></label>
+    <p class="muted">Price is calculated at 150 KZT per kilometre.</p>
+    <button type="submit">Book Taxi</button>
+</form>
